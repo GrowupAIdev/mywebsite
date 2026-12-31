@@ -7,7 +7,7 @@ function createParticles(canvas) {
   const palette = ['#07135d','#0b20a5','#082aeb','#1644ff','#365fff','#678aff','#98b4ff'];
   const size = new Float32Array(count);
   const shade = new Uint8Array(count);
-  const points = Array.from({length: 3}, () => new Float32Array(count * 3));
+  const points = Array.from({length: 5}, () => new Float32Array(count * 3));
 
   for (let i = 0; i < count; i++) {
     const u = tau * random();
@@ -34,10 +34,21 @@ function createParticles(canvas) {
     const radius = 3.01 + width*.61 + .19*sin(5*u + v) + scatter;
     points[1].set([radius*cos(u), radius*sin(u), depth + .38*sin(4*u)], i * 3);
 
+    // A rippling grid for computer vision and a twisted band for research.
+    const row = v - Math.PI;
+    const column = u - Math.PI;
+    const height = 1.05*sin(1.5*column + row) + .45*cos(2*row);
+    points[2].set([column + .28*row + scatter, height + .53*row - .24*column, row - height*.4], i * 3);
+
+    const strip = row*.42;
+    const loop = 2.48 + strip*cos(u*.5);
+    points[3].set([loop*cos(u) + scatter, .72*loop*sin(u) - strip*sin(u*.5) + scatter,
+      loop*sin(u)*.7 + strip*sin(u*.5)], i * 3);
+
     const phase = 1.62*u + (i % 2) * Math.PI;
     const across = (u - Math.PI) * 1.08;
     const wave = 1.38*sin(phase) + width*.86;
-    points[2].set([.82*across + .57*wave + scatter, -.57*across + .82*wave, 1.38*cos(phase) + depth], i * 3);
+    points[4].set([.82*across + .57*wave + scatter, -.57*across + .82*wave, 1.38*cos(phase) + depth], i * 3);
   }
 
   const positions = points[0].slice();
